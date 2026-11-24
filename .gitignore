@@ -8,3 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets — 绝不提交，里面是 API key / 数据库密码
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.idea/
+.DS_Store
+Thumbs.db

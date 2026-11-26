@@ -8,15 +8,14 @@
 
 def classify_score(score: int) -> str:
     """根据分数返回等级 —— 练习 if/elif/else。"""
-    if score >= 90:
-        return "优秀"
-    elif score >= 75:
-        return "良好"
-    elif score >= 60:
-        return "及格"
-    else:
-        return "不及格"
-
+    if score>=90:
+        return "youxiu"
+    elif score>=75:
+        return "lianghao"   
+    elif score>=69:
+        return "jige"
+    else : 
+        return "bujige"
 
 def main() -> None:
     name = "同学"
@@ -47,3 +46,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

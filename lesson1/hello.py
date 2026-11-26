@@ -77,9 +77,18 @@ def score_distribution(scores: list[float]) -> dict[str, int]:
     return dist
 
 # ---------------------------------------------------------------- 第 6 步：生成器
-def count_log_lines(path):
-    for line in open(path):   # 这样写 return 的是行数吗？
-        yield line            # 不行：带 yield 的函数返回的是生成器，不是数字
+def log_lines(path: str):
+    """逐行产出，不一次性读进内存。"""
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            yield line
+
+
+def count_log_lines(path: str) -> int:
+    n = 0
+    for _ in log_lines(path):
+        n += 1
+    return n
 
 # ---------------------------------------------------------------- 演示
 def demo() -> None:

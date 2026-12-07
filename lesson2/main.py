@@ -24,6 +24,11 @@ FastAPI 第一个可运行 demo —— 看懂 → 遮住复现 → 提交
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+# 项目内的 Student 类：把「算平均 / 判等级 / 转 dict」收在一处。
+# 注意它和上面两个不是一类东西：fastapi/pydantic 是第三方包，lesson2.student 是自己项目里的文件。
+# 写成 lesson2.student 而不是 student，是因为从仓库根目录启动，lesson2 是一个包（目录下有 __init__.py）。
+from lesson2.student import Student
+
 # 创建应用对象。
 # title / version 会显示在 /docs 页面顶部，纯装饰性，但面试演示时好看。
 # 这个 app 变量名很关键：启动命令里的 `lesson2.main:app` 指的就是它。
@@ -121,14 +126,13 @@ def create_student(stu: StudentIn):
     if not stu.scores:
         raise HTTPException(status_code=400, detail="scores 不能为空")
 
-    # round(x, 1) 保留 1 位小数。
-    # 注意：这是「四舍五入到 1 位」，但二进制浮点有误差（round(2.675, 2) 得 2.67），
-    # 练习里用它够了；真要精确算钱，得用 decimal 模块。
-    avg = round(sum(stu.scores) / len(stu.scores), 1)
+    # 把「算平均 + 判等级」交给 Student 类去做（逻辑在 lesson2/student.py）。
+    # 好处：这套算法只有一份，接口层只负责「收请求、校验、返回」，不再重复实现。
+    student = Student(stu.name, stu.scores)
 
-    # 直接 return StudentOut(...) 而不是 dict：
-    #   用模型能保证「返回的字段和文档一致」，少一个字段会立刻报错，而不是悄悄少返回。
-    return StudentOut(name=stu.name, average=avg, level=level_of(avg))
+    # to_dict() 返回 {"name": ..., "average": ..., "level": ...} 三个字段。
+    # response_model=StudentOut 会再校验一遍：字段对不上会直接报错，而不是悄悄少返回。
+    return student.to_dict()
 
 
 # ---------------------------------------------------------------------------
